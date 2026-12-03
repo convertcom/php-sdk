@@ -154,16 +154,14 @@ class ApiManagerConfigRetryTest extends TestCase
         $this->mockHttpClient->addException($this->networkException());
         $this->mockHttpClient->addException($this->networkException());
         $this->mockHttpClient->addResponse($this->jsonResponse(200, (string) json_encode([
-            'data' => [
-                'account_id' => '999',
-                'project' => ['id' => '888', 'key' => 'test-project'],
-                'experiences' => [],
-                'features' => [],
-                'segments' => [],
-                'audiences' => [],
-                'goals' => [],
-                'locations' => [],
-            ],
+            'account_id' => '999',
+            'project' => ['id' => '888', 'key' => 'test-project'],
+            'experiences' => [],
+            'features' => [],
+            'segments' => [],
+            'audiences' => [],
+            'goals' => [],
+            'locations' => [],
         ])));
 
         $result = $this->apiManager->getConfig();
