@@ -516,83 +516,145 @@ class ApiManager implements ApiManagerInterface
     /**
      * Shared GET/parse/log/error-handling body for the two config-fetch entry
      * points ({@see getConfig()} and {@see getConfigForExperience()}) — only
-     * the query string and the log context label differ between them.
+     * the query string, the log context label and the attempt budget differ.
+     *
+     * An attempt is retried only after a PSR-18 client exception or an HTTP
+     * status of 500 to 599, and only while attempts remain. A retried attempt
+     * logs one warn in place of the error line. The last attempt logs the error
+     * line and throws. Every other status is final on the first attempt.
      *
      * @param string $query The query string (including leading `?`, or '')
      * @param string $logContext Log context label (e.g. 'ApiManager.getConfig()')
+     * @param int $maxAttempts Total attempts allowed, at least 1
      * @return ConfigResponseData
      */
-    private function fetchConfigFromEndpoint(string $query, string $logContext): ConfigResponseData
+    private function fetchConfigFromEndpoint(string $query, string $logContext, int $maxAttempts = 1): ConfigResponseData
     {
-        try {
-            $response = $this->request(
-                'GET',
-                [
-                    'base' => $this->configEndpoint,
-                    'route' => "/config/{$this->sdkKey}{$query}",
-                ]
-            );
+        $attempt = 0;
+        while (true) {
+            $attempt++;
+            $canRetry = $attempt < $maxAttempts;
 
-            $statusCode = $response['status'] ?? 0;
-            if ($statusCode < 200 || $statusCode >= 300) {
-                $url = $this->configEndpoint . "/config/{$this->sdkKey}";
+            try {
+                $response = $this->request(
+                    'GET',
+                    [
+                        'base' => $this->configEndpoint,
+                        'route' => "/config/{$this->sdkKey}{$query}",
+                    ]
+                );
+
+                $statusCode = $response['status'] ?? 0;
+                if ($statusCode < 200 || $statusCode >= 300) {
+                    $url = $this->configEndpoint . "/config/{$this->sdkKey}";
+                    if ($canRetry && $statusCode >= 500 && $statusCode <= 599) {
+                        $this->logConfigRetry($logContext, $url . $query, $attempt, "HTTP {$statusCode}", $statusCode);
+                        usleep(self::configRetryDelayUs($attempt));
+                        continue;
+                    }
+                    if ($this->loggerManager) {
+                        $this->loggerManager->error($logContext, [
+                            'endpoint' => $this->redactDebugTokenForLog($url . $query),
+                            'status' => 'error',
+                            'httpStatus' => $statusCode,
+                            'error' => "HTTP {$statusCode}",
+                        ]);
+                    }
+                    throw new \RuntimeException(
+                        "Config fetch failed: HTTP {$statusCode} from {$url}",
+                        $statusCode
+                    );
+                }
+
+                $data = $response['data'] ?? [];
+                $configData = new ConfigResponseData($data);
+                // Preserve error field if present — ConfigResponseData constructor drops unknown keys
+                if (isset($data['error'])) {
+                    $configData['error'] = $data['error'];
+                }
+
                 if ($this->loggerManager) {
-                    $this->loggerManager->error($logContext, [
-                        'endpoint' => $this->redactDebugTokenForLog($url . $query),
-                        'status' => 'error',
+                    $project = $configData->getProject();
+                    $this->loggerManager->debug($logContext, [
+                        'endpoint' => $this->redactDebugTokenForLog($this->configEndpoint . "/config/{$this->sdkKey}" . $query),
+                        'status' => 'success',
                         'httpStatus' => $statusCode,
-                        'error' => "HTTP {$statusCode}",
+                        'accountId' => $configData->getAccountId() ?? 'unknown',
+                        'projectId' => $project ? (is_array($project) ? ($project['id'] ?? '') : $project->getId()) : 'unknown',
+                        'fetchedAt' => date('c'),
                     ]);
                 }
+
+                return $configData;
+            } catch (ClientExceptionInterface $e) {
+                // qs-02 AC3 — a PSR-18 exception message (e.g. Guzzle's ConnectException)
+                // can carry the full URI with debug_token=<value>. Redact it once here
+                // so neither the log entry nor the rethrown RuntimeException leaks it.
+                $safeMessage = $this->redactDebugTokenForLog($e->getMessage());
+
+                if ($canRetry) {
+                    $this->logConfigRetry(
+                        $logContext,
+                        $this->configEndpoint . "/config/{$this->sdkKey}" . $query,
+                        $attempt,
+                        $safeMessage,
+                        null
+                    );
+                    usleep(self::configRetryDelayUs($attempt));
+                    continue;
+                }
+
+                if ($this->loggerManager) {
+                    $this->loggerManager->error($logContext, [
+                        'endpoint' => $this->redactDebugTokenForLog($this->configEndpoint . "/config/{$this->sdkKey}" . $query),
+                        'status' => 'error',
+                        'error' => $safeMessage,
+                        'code' => method_exists($e, 'getCode') ? $e->getCode() : null,
+                    ]);
+                }
+
                 throw new \RuntimeException(
-                    "Config fetch failed: HTTP {$statusCode} from {$url}",
-                    $statusCode
+                    "Failed to fetch config from {$this->configEndpoint}/config/{$this->sdkKey}: HTTP error - {$safeMessage}",
+                    (int)$e->getCode(),
+                    $e
                 );
             }
-
-            $data = $response['data'] ?? [];
-            $configData = new ConfigResponseData($data);
-            // Preserve error field if present — ConfigResponseData constructor drops unknown keys
-            if (isset($data['error'])) {
-                $configData['error'] = $data['error'];
-            }
-
-            if ($this->loggerManager) {
-                $project = $configData->getProject();
-                $this->loggerManager->debug($logContext, [
-                    'endpoint' => $this->redactDebugTokenForLog($this->configEndpoint . "/config/{$this->sdkKey}" . $query),
-                    'status' => 'success',
-                    'httpStatus' => $statusCode,
-                    'accountId' => $configData->getAccountId() ?? 'unknown',
-                    'projectId' => $project ? (is_array($project) ? ($project['id'] ?? '') : $project->getId()) : 'unknown',
-                    'fetchedAt' => date('c'),
-                ]);
-            }
-
-            return $configData;
-        } catch (ClientExceptionInterface $e) {
-            // qs-02 AC3 — PSR-18 client exceptions (e.g. Guzzle's ConnectException
-            // on DNS/TLS/timeout failures) commonly append " for <full URI>" to
-            // getMessage(), which carries the same debug_token=<value> query
-            // param as the sibling `endpoint` log field below. Redact once here
-            // so neither the log entry nor the rethrown RuntimeException leaks it.
-            $safeMessage = $this->redactDebugTokenForLog($e->getMessage());
-
-            if ($this->loggerManager) {
-                $this->loggerManager->error($logContext, [
-                    'endpoint' => $this->redactDebugTokenForLog($this->configEndpoint . "/config/{$this->sdkKey}" . $query),
-                    'status' => 'error',
-                    'error' => $safeMessage,
-                    'code' => method_exists($e, 'getCode') ? $e->getCode() : null,
-                ]);
-            }
-
-            throw new \RuntimeException(
-                "Failed to fetch config from {$this->configEndpoint}/config/{$this->sdkKey}: HTTP error - {$safeMessage}",
-                (int)$e->getCode(),
-                $e
-            );
         }
+    }
+
+    /**
+     * Back-off after the given failed 1-based attempt, clamped to the last delay.
+     */
+    private static function configRetryDelayUs(int $attempt): int
+    {
+        return self::RETRY_DELAYS_US[min($attempt, count(self::RETRY_DELAYS_US)) - 1];
+    }
+
+    /**
+     * Log the single warn line of a config-fetch attempt that will be retried.
+     * The endpoint is redacted like the error line it stands in for.
+     *
+     * @param string $logContext Log context label
+     * @param string $endpointWithQuery Full endpoint URL including the query
+     * @param int $attempt The 1-based attempt that just failed
+     * @param string $error Already-redacted failure description
+     * @param int|null $httpStatus The HTTP status, or null for a client exception
+     */
+    private function logConfigRetry(string $logContext, string $endpointWithQuery, int $attempt, string $error, ?int $httpStatus): void
+    {
+        if (!$this->loggerManager) {
+            return;
+        }
+        $fields = [
+            'endpoint' => $this->redactDebugTokenForLog($endpointWithQuery),
+            'status' => 'retry',
+            'attempt' => $attempt,
+            'error' => $error,
+        ];
+        if ($httpStatus !== null) {
+            $fields['httpStatus'] = $httpStatus;
+        }
+        $this->loggerManager->warn($logContext, $fields);
     }
 
     /**
@@ -608,7 +670,7 @@ class ApiManager implements ApiManagerInterface
 
         $query = $this->buildConfigQueryString();
 
-        return $this->fetchConfigFromEndpoint($query, 'ApiManager.getConfig()');
+        return $this->fetchConfigFromEndpoint($query, 'ApiManager.getConfig()', self::MAX_RETRIES + 1);
     }
 
     /**
