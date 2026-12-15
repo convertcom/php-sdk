@@ -504,12 +504,15 @@ class ApiManagerTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessageMatches('/Failed to fetch config/');
 
-        $this->mockHttpClient->addException(
-            new \Http\Client\Exception\NetworkException(
-                'Connection refused',
-                $this->psr17Factory->createRequest('GET', 'http://localhost')
-            )
-        );
+        // getConfig() makes 3 attempts, so all 3 must fail.
+        for ($i = 0; $i < 3; $i++) {
+            $this->mockHttpClient->addException(
+                new \Http\Client\Exception\NetworkException(
+                    'Connection refused',
+                    $this->psr17Factory->createRequest('GET', 'http://localhost')
+                )
+            );
+        }
 
         $this->apiManager->getConfig();
     }
@@ -593,12 +596,15 @@ class ApiManagerTest extends TestCase
      */
     public function testGetConfigLogsErrorOnFailure(): void
     {
-        $this->mockHttpClient->addException(
-            new \Http\Client\Exception\NetworkException(
-                'Connection refused',
-                $this->psr17Factory->createRequest('GET', 'http://localhost')
-            )
-        );
+        // getConfig() makes 3 attempts, so all 3 must fail.
+        for ($i = 0; $i < 3; $i++) {
+            $this->mockHttpClient->addException(
+                new \Http\Client\Exception\NetworkException(
+                    'Connection refused',
+                    $this->psr17Factory->createRequest('GET', 'http://localhost')
+                )
+            );
+        }
 
         $this->loggerManagerMock->expects($this->atLeastOnce())
             ->method('error')
@@ -620,9 +626,12 @@ class ApiManagerTest extends TestCase
      */
     public function testGetConfigLogsErrorOnBadStatus(): void
     {
-        $this->mockHttpClient->addResponse(
-            new Response(500, ['Content-Type' => 'application/json'], '{"error": "internal"}')
-        );
+        // getConfig() makes 3 attempts, so all 3 must fail.
+        for ($i = 0; $i < 3; $i++) {
+            $this->mockHttpClient->addResponse(
+                new Response(500, ['Content-Type' => 'application/json'], '{"error": "internal"}')
+            );
+        }
 
         $this->loggerManagerMock->expects($this->atLeastOnce())
             ->method('error')

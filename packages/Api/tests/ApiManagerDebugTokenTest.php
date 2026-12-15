@@ -273,9 +273,12 @@ class ApiManagerDebugTokenTest extends TestCase
         $this->spyAllLogCalls($captured);
 
         $apiManager = $this->buildApiManager(['debugToken' => self::SECRET_TOKEN]);
-        $this->mockHttpClient->addResponse(
-            new Response(500, ['Content-Type' => 'application/json'], '{"error":"internal"}')
-        );
+        // getConfig() makes 3 attempts, so all 3 must fail.
+        for ($i = 0; $i < 3; $i++) {
+            $this->mockHttpClient->addResponse(
+                new Response(500, ['Content-Type' => 'application/json'], '{"error":"internal"}')
+            );
+        }
 
         try {
             $apiManager->getConfig();
@@ -324,7 +327,10 @@ class ApiManagerDebugTokenTest extends TestCase
         $this->spyAllLogCalls($captured);
 
         $apiManager = $this->buildApiManager(['debugToken' => self::SECRET_TOKEN]);
-        $this->mockHttpClient->addException($this->buildNetworkExceptionWithLeakingUrl());
+        // getConfig() makes 3 attempts, so all 3 must fail.
+        for ($i = 0; $i < 3; $i++) {
+            $this->mockHttpClient->addException($this->buildNetworkExceptionWithLeakingUrl());
+        }
 
         $thrown = null;
         try {
@@ -431,9 +437,12 @@ class ApiManagerDebugTokenTest extends TestCase
         $this->spyAllLogCalls($captured);
 
         $apiManager = $this->buildApiManager(['debugToken' => self::ENCODING_TEST_TOKEN]);
-        $this->mockHttpClient->addException(
-            $this->buildNetworkExceptionWithEncodedDebugToken($tokenAsItAppearsInUrl)
-        );
+        // getConfig() makes 3 attempts, so all 3 must fail.
+        for ($i = 0; $i < 3; $i++) {
+            $this->mockHttpClient->addException(
+                $this->buildNetworkExceptionWithEncodedDebugToken($tokenAsItAppearsInUrl)
+            );
+        }
 
         $thrown = null;
         try {
