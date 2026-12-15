@@ -60,7 +60,8 @@ class ConfigOptionalResponseData implements ModelInterface, ArrayAccess, \JsonSe
     protected static $openAPITypes = [
         'account_id' => 'string',
         'project_id' => 'string',
-        'visitor_insights' => '\OpenAPI\Client\Model\VisitorInsightsData'
+        'visitor_insights' => '\OpenAPI\Client\Model\VisitorInsightsData',
+        'recordings' => '\OpenAPI\Client\Model\RecordingsBlock'
     ];
 
     /**
@@ -73,7 +74,8 @@ class ConfigOptionalResponseData implements ModelInterface, ArrayAccess, \JsonSe
     protected static $openAPIFormats = [
         'account_id' => null,
         'project_id' => null,
-        'visitor_insights' => null
+        'visitor_insights' => null,
+        'recordings' => null
     ];
 
     /**
@@ -84,7 +86,8 @@ class ConfigOptionalResponseData implements ModelInterface, ArrayAccess, \JsonSe
     protected static array $openAPINullables = [
         'account_id' => false,
         'project_id' => false,
-        'visitor_insights' => false
+        'visitor_insights' => false,
+        'recordings' => false
     ];
 
     /**
@@ -175,7 +178,8 @@ class ConfigOptionalResponseData implements ModelInterface, ArrayAccess, \JsonSe
     protected static $attributeMap = [
         'account_id' => 'account_id',
         'project_id' => 'project_id',
-        'visitor_insights' => 'visitor_insights'
+        'visitor_insights' => 'visitor_insights',
+        'recordings' => 'recordings'
     ];
 
     /**
@@ -186,7 +190,8 @@ class ConfigOptionalResponseData implements ModelInterface, ArrayAccess, \JsonSe
     protected static $setters = [
         'account_id' => 'setAccountId',
         'project_id' => 'setProjectId',
-        'visitor_insights' => 'setVisitorInsights'
+        'visitor_insights' => 'setVisitorInsights',
+        'recordings' => 'setRecordings'
     ];
 
     /**
@@ -197,7 +202,8 @@ class ConfigOptionalResponseData implements ModelInterface, ArrayAccess, \JsonSe
     protected static $getters = [
         'account_id' => 'getAccountId',
         'project_id' => 'getProjectId',
-        'visitor_insights' => 'getVisitorInsights'
+        'visitor_insights' => 'getVisitorInsights',
+        'recordings' => 'getRecordings'
     ];
 
     /**
@@ -260,6 +266,7 @@ class ConfigOptionalResponseData implements ModelInterface, ArrayAccess, \JsonSe
         $this->setIfExists('account_id', $data ?? [], null);
         $this->setIfExists('project_id', $data ?? [], null);
         $this->setIfExists('visitor_insights', $data ?? [], null);
+        $this->setIfExists('recordings', $data ?? [], null);
     }
 
     /**
@@ -381,6 +388,33 @@ class ConfigOptionalResponseData implements ModelInterface, ArrayAccess, \JsonSe
             throw new \InvalidArgumentException('non-nullable visitor_insights cannot be null');
         }
         $this->container['visitor_insights'] = $visitor_insights;
+
+        return $this;
+    }
+
+    /**
+     * Gets recordings
+     *
+     * @return \OpenAPI\Client\Model\RecordingsBlock|null
+     */
+    public function getRecordings()
+    {
+        return $this->container['recordings'];
+    }
+
+    /**
+     * Sets recordings
+     *
+     * @param \OpenAPI\Client\Model\RecordingsBlock|null $recordings recordings
+     *
+     * @return self
+     */
+    public function setRecordings($recordings)
+    {
+        if (is_null($recordings)) {
+            throw new \InvalidArgumentException('non-nullable recordings cannot be null');
+        }
+        $this->container['recordings'] = $recordings;
 
         return $this;
     }
