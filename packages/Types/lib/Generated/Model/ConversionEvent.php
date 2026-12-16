@@ -60,6 +60,7 @@ class ConversionEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static $openAPITypes = [
         'goalId' => 'string',
         'goalData' => '\OpenAPI\Client\Model\ConversionEventGoalDataInner[]',
+        'properties' => '\OpenAPI\Client\Model\ConversionEventProperties',
         'bucketingData' => 'array<string,string>'
     ];
 
@@ -73,6 +74,7 @@ class ConversionEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static $openAPIFormats = [
         'goalId' => null,
         'goalData' => null,
+        'properties' => null,
         'bucketingData' => null
     ];
 
@@ -84,6 +86,7 @@ class ConversionEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static array $openAPINullables = [
         'goalId' => false,
         'goalData' => false,
+        'properties' => false,
         'bucketingData' => false
     ];
 
@@ -175,6 +178,7 @@ class ConversionEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static $attributeMap = [
         'goalId' => 'goalId',
         'goalData' => 'goalData',
+        'properties' => 'properties',
         'bucketingData' => 'bucketingData'
     ];
 
@@ -186,6 +190,7 @@ class ConversionEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static $setters = [
         'goalId' => 'setGoalId',
         'goalData' => 'setGoalData',
+        'properties' => 'setProperties',
         'bucketingData' => 'setBucketingData'
     ];
 
@@ -197,6 +202,7 @@ class ConversionEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static $getters = [
         'goalId' => 'getGoalId',
         'goalData' => 'getGoalData',
+        'properties' => 'getProperties',
         'bucketingData' => 'getBucketingData'
     ];
 
@@ -259,6 +265,7 @@ class ConversionEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     {
         $this->setIfExists('goalId', $data ?? [], null);
         $this->setIfExists('goalData', $data ?? [], null);
+        $this->setIfExists('properties', $data ?? [], null);
         $this->setIfExists('bucketingData', $data ?? [], null);
     }
 
@@ -357,6 +364,33 @@ class ConversionEvent implements ModelInterface, ArrayAccess, \JsonSerializable
             throw new \InvalidArgumentException('non-nullable goal_data cannot be null');
         }
         $this->container['goalData'] = $goal_data;
+
+        return $this;
+    }
+
+    /**
+     * Gets properties
+     *
+     * @return \OpenAPI\Client\Model\ConversionEventProperties|null
+     */
+    public function getProperties()
+    {
+        return $this->container['properties'];
+    }
+
+    /**
+     * Sets properties
+     *
+     * @param \OpenAPI\Client\Model\ConversionEventProperties|null $properties properties
+     *
+     * @return self
+     */
+    public function setProperties($properties)
+    {
+        if (is_null($properties)) {
+            throw new \InvalidArgumentException('non-nullable properties cannot be null');
+        }
+        $this->container['properties'] = $properties;
 
         return $this;
     }
