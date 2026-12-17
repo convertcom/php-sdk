@@ -74,6 +74,9 @@ class ProjectConfigApi
 
     /** @var string[] $contentTypes **/
     public const contentTypes = [
+        'getFormDefinition' => [
+            'application/json',
+        ],
         'getProjectConfig' => [
             'application/json',
         ],
@@ -132,6 +135,432 @@ class ProjectConfigApi
     public function getConfig()
     {
         return $this->config;
+    }
+
+    /**
+     * Operation getFormDefinition
+     *
+     * Get a form definition
+     *
+     * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+     * if needed, use the 'variables' parameter to pass variables to the host.
+     * URL: https://cdn-4.convertexperiments.com/api/v1
+     * URL: https://cdn-provider-dev.convertexperiments.com/api/v1
+     *
+     * @param  int $account_id ID of the account that owns the form (required)
+     * @param  int $project_id ID of the project that owns the form (required)
+     * @param  int $form_id ID of the form (required)
+     * @param  int $version Version number of the form, counted from 1 (required)
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, then the library will use $this->hostIndex instead
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getFormDefinition'] to see the possible values for this operation
+     *
+     * @throws \OpenAPI\Client\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return \OpenAPI\Client\Model\FormDefinition|\OpenAPI\Client\Model\ErrorData|\OpenAPI\Client\Model\ErrorData
+     */
+    public function getFormDefinition($account_id, $project_id, $form_id, $version, ?int $hostIndex = null, array $variables = [], string $contentType = self::contentTypes['getFormDefinition'][0])
+    {
+        list($response) = $this->getFormDefinitionWithHttpInfo($account_id, $project_id, $form_id, $version, $hostIndex, $variables, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getFormDefinitionWithHttpInfo
+     *
+     * Get a form definition
+     *
+     * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+     * if needed, use the 'variables' parameter to pass variables to the host.
+     * URL: https://cdn-4.convertexperiments.com/api/v1
+     * URL: https://cdn-provider-dev.convertexperiments.com/api/v1
+     *
+     * @param  int $account_id ID of the account that owns the form (required)
+     * @param  int $project_id ID of the project that owns the form (required)
+     * @param  int $form_id ID of the form (required)
+     * @param  int $version Version number of the form, counted from 1 (required)
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, then the library will use $this->hostIndex instead
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getFormDefinition'] to see the possible values for this operation
+     *
+     * @throws \OpenAPI\Client\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return array of \OpenAPI\Client\Model\FormDefinition|\OpenAPI\Client\Model\ErrorData|\OpenAPI\Client\Model\ErrorData, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getFormDefinitionWithHttpInfo($account_id, $project_id, $form_id, $version, ?int $hostIndex = null, array $variables = [], string $contentType = self::contentTypes['getFormDefinition'][0])
+    {
+        $request = $this->getFormDefinitionRequest($account_id, $project_id, $form_id, $version, $hostIndex, $variables, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\OpenAPI\Client\Model\FormDefinition',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\OpenAPI\Client\Model\ErrorData',
+                        $request,
+                        $response,
+                    );
+                default:
+                    return $this->handleResponseWithDataType(
+                        '\OpenAPI\Client\Model\ErrorData',
+                        $request,
+                        $response,
+                    );
+            }
+
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\OpenAPI\Client\Model\FormDefinition',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\OpenAPI\Client\Model\FormDefinition',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\OpenAPI\Client\Model\ErrorData',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                default:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\OpenAPI\Client\Model\ErrorData',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getFormDefinitionAsync
+     *
+     * Get a form definition
+     *
+     * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+     * if needed, use the 'variables' parameter to pass variables to the host.
+     * URL: https://cdn-4.convertexperiments.com/api/v1
+     * URL: https://cdn-provider-dev.convertexperiments.com/api/v1
+     *
+     * @param  int $account_id ID of the account that owns the form (required)
+     * @param  int $project_id ID of the project that owns the form (required)
+     * @param  int $form_id ID of the form (required)
+     * @param  int $version Version number of the form, counted from 1 (required)
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, then the library will use $this->hostIndex instead
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getFormDefinition'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function getFormDefinitionAsync($account_id, $project_id, $form_id, $version, ?int $hostIndex = null, array $variables = [], string $contentType = self::contentTypes['getFormDefinition'][0])
+    {
+        return $this->getFormDefinitionAsyncWithHttpInfo($account_id, $project_id, $form_id, $version, $hostIndex, $variables, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getFormDefinitionAsyncWithHttpInfo
+     *
+     * Get a form definition
+     *
+     * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+     * if needed, use the 'variables' parameter to pass variables to the host.
+     * URL: https://cdn-4.convertexperiments.com/api/v1
+     * URL: https://cdn-provider-dev.convertexperiments.com/api/v1
+     *
+     * @param  int $account_id ID of the account that owns the form (required)
+     * @param  int $project_id ID of the project that owns the form (required)
+     * @param  int $form_id ID of the form (required)
+     * @param  int $version Version number of the form, counted from 1 (required)
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, then the library will use $this->hostIndex instead
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getFormDefinition'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function getFormDefinitionAsyncWithHttpInfo($account_id, $project_id, $form_id, $version, ?int $hostIndex = null, array $variables = [], string $contentType = self::contentTypes['getFormDefinition'][0])
+    {
+        $returnType = '\OpenAPI\Client\Model\FormDefinition';
+        $request = $this->getFormDefinitionRequest($account_id, $project_id, $form_id, $version, $hostIndex, $variables, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if ($returnType === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getFormDefinition'
+     *
+    * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+    * if needed, use the 'variables' parameter to pass variables to the host.
+     * URL: https://cdn-4.convertexperiments.com/api/v1
+     * URL: https://cdn-provider-dev.convertexperiments.com/api/v1
+     *
+     * @param  int $account_id ID of the account that owns the form (required)
+     * @param  int $project_id ID of the project that owns the form (required)
+     * @param  int $form_id ID of the form (required)
+     * @param  int $version Version number of the form, counted from 1 (required)
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, then the library will use $this->hostIndex instead
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getFormDefinition'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getFormDefinitionRequest($account_id, $project_id, $form_id, $version, ?int $hostIndex = null, array $variables = [], string $contentType = self::contentTypes['getFormDefinition'][0])
+    {
+
+        // verify the required parameter 'account_id' is set
+        if ($account_id === null || (is_array($account_id) && count($account_id) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $account_id when calling getFormDefinition'
+            );
+        }
+
+        // verify the required parameter 'project_id' is set
+        if ($project_id === null || (is_array($project_id) && count($project_id) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $project_id when calling getFormDefinition'
+            );
+        }
+
+        // verify the required parameter 'form_id' is set
+        if ($form_id === null || (is_array($form_id) && count($form_id) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $form_id when calling getFormDefinition'
+            );
+        }
+        if ($form_id < 1) {
+            throw new \InvalidArgumentException('invalid value for "$form_id" when calling ProjectConfigApi.getFormDefinition, must be bigger than or equal to 1.');
+        }
+        
+        // verify the required parameter 'version' is set
+        if ($version === null || (is_array($version) && count($version) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $version when calling getFormDefinition'
+            );
+        }
+        if ($version < 1) {
+            throw new \InvalidArgumentException('invalid value for "$version" when calling ProjectConfigApi.getFormDefinition, must be bigger than or equal to 1.');
+        }
+        
+
+        $resourcePath = '/form/{account_id}/{project_id}/{form_id}/{version}';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+
+        // path params
+        if ($account_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'account_id' . '}',
+                ObjectSerializer::toPathValue($account_id),
+                $resourcePath
+            );
+        }
+        // path params
+        if ($project_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'project_id' . '}',
+                ObjectSerializer::toPathValue($project_id),
+                $resourcePath
+            );
+        }
+        // path params
+        if ($form_id !== null) {
+            $resourcePath = str_replace(
+                '{' . 'form_id' . '}',
+                ObjectSerializer::toPathValue($form_id),
+                $resourcePath
+            );
+        }
+        // path params
+        if ($version !== null) {
+            $resourcePath = str_replace(
+                '{' . 'version' . '}',
+                ObjectSerializer::toPathValue($version),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        # Preserve the original behavior of server indexing.
+        if ($hostIndex === null) {
+            $hostIndex = $this->hostIndex;
+        }
+
+        $hostSettings = $this->getHostSettingsForgetFormDefinition();
+
+        if ($hostIndex < 0 || $hostIndex >= count($hostSettings)) {
+            throw new \InvalidArgumentException("Invalid index {$hostIndex} when selecting the host. Must be less than ".count($hostSettings));
+        }
+        $operationHost = Configuration::getHostString($hostSettings, $hostIndex, $variables);
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Returns an array of host settings for Operation getFormDefinition
+     *
+     * @return array an array of host settings
+     */
+    protected function getHostSettingsForgetFormDefinition(): array
+    {
+        return [
+            [
+                "url" => "https://cdn-4.convertexperiments.com/api/v1",
+                "description" => "Live API server for **Configs** endpoints",
+            ],
+            [
+                "url" => "https://cdn-provider-dev.convertexperiments.com/api/v1",
+                "description" => "Live API server for **Configs** endpoints",
+            ]
+        ];
     }
 
     /**
