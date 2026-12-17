@@ -74,7 +74,9 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
         'integrations' => '\OpenAPI\Client\Model\ConfigExperienceIntegrationsInner[]',
         'environments' => 'string[]',
         'environment' => 'string',
-        'settings' => '\OpenAPI\Client\Model\ConfigExperienceSettings'
+        'settings' => '\OpenAPI\Client\Model\ConfigExperienceSettings',
+        'forms' => '\OpenAPI\Client\Model\ConfigExperienceForm[]',
+        'visitor_insights' => '\OpenAPI\Client\Model\ConfigExperienceVisitorInsights'
     ];
 
     /**
@@ -102,7 +104,9 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
         'integrations' => null,
         'environments' => null,
         'environment' => null,
-        'settings' => null
+        'settings' => null,
+        'forms' => null,
+        'visitor_insights' => null
     ];
 
     /**
@@ -113,7 +117,7 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static array $openAPINullables = [
         'id' => false,
         'name' => false,
-        'key' => false,
+        'key' => true,
         'locations' => true,
         'site_area' => true,
         'audiences' => true,
@@ -128,7 +132,9 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
         'integrations' => false,
         'environments' => false,
         'environment' => false,
-        'settings' => false
+        'settings' => false,
+        'forms' => false,
+        'visitor_insights' => true
     ];
 
     /**
@@ -234,7 +240,9 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
         'integrations' => 'integrations',
         'environments' => 'environments',
         'environment' => 'environment',
-        'settings' => 'settings'
+        'settings' => 'settings',
+        'forms' => 'forms',
+        'visitor_insights' => 'visitor_insights'
     ];
 
     /**
@@ -260,7 +268,9 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
         'integrations' => 'setIntegrations',
         'environments' => 'setEnvironments',
         'environment' => 'setEnvironment',
-        'settings' => 'setSettings'
+        'settings' => 'setSettings',
+        'forms' => 'setForms',
+        'visitor_insights' => 'setVisitorInsights'
     ];
 
     /**
@@ -286,7 +296,9 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
         'integrations' => 'getIntegrations',
         'environments' => 'getEnvironments',
         'environment' => 'getEnvironment',
-        'settings' => 'getSettings'
+        'settings' => 'getSettings',
+        'forms' => 'getForms',
+        'visitor_insights' => 'getVisitorInsights'
     ];
 
     /**
@@ -364,6 +376,8 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
         $this->setIfExists('environments', $data ?? [], null);
         $this->setIfExists('environment', $data ?? [], null);
         $this->setIfExists('settings', $data ?? [], null);
+        $this->setIfExists('forms', $data ?? [], null);
+        $this->setIfExists('visitor_insights', $data ?? [], null);
     }
 
     /**
@@ -482,7 +496,14 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
     public function setKey($key)
     {
         if (is_null($key)) {
-            throw new \InvalidArgumentException('non-nullable key cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'key');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('key', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['key'] = $key;
 
@@ -913,6 +934,67 @@ class ConfigExperience implements ModelInterface, ArrayAccess, \JsonSerializable
             throw new \InvalidArgumentException('non-nullable settings cannot be null');
         }
         $this->container['settings'] = $settings;
+
+        return $this;
+    }
+
+    /**
+     * Gets forms
+     *
+     * @return \OpenAPI\Client\Model\ConfigExperienceForm[]|null
+     */
+    public function getForms()
+    {
+        return $this->container['forms'];
+    }
+
+    /**
+     * Sets forms
+     *
+     * @param \OpenAPI\Client\Model\ConfigExperienceForm[]|null $forms Forms attached to this experience. Present only when the experience has at least one served entry, and omitted when the project turns forms off or its `durable_visitor_id` setting is false. It is also omitted while the account's `forms_over_quota` is set (CAP-19).
+     *
+     * @return self
+     */
+    public function setForms($forms)
+    {
+        if (is_null($forms)) {
+            throw new \InvalidArgumentException('non-nullable forms cannot be null');
+        }
+        $this->container['forms'] = $forms;
+
+        return $this;
+    }
+
+    /**
+     * Gets visitor_insights
+     *
+     * @return \OpenAPI\Client\Model\ConfigExperienceVisitorInsights|null
+     */
+    public function getVisitorInsights()
+    {
+        return $this->container['visitor_insights'];
+    }
+
+    /**
+     * Sets visitor_insights
+     *
+     * @param \OpenAPI\Client\Model\ConfigExperienceVisitorInsights|null $visitor_insights visitor_insights
+     *
+     * @return self
+     */
+    public function setVisitorInsights($visitor_insights)
+    {
+        if (is_null($visitor_insights)) {
+            array_push($this->openAPINullablesSetToNull, 'visitor_insights');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('visitor_insights', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['visitor_insights'] = $visitor_insights;
 
         return $this;
     }
