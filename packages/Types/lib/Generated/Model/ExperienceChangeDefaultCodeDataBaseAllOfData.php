@@ -60,7 +60,8 @@ class ExperienceChangeDefaultCodeDataBaseAllOfData implements ModelInterface, Ar
     protected static $openAPITypes = [
         'css' => 'string',
         'js' => 'string',
-        'custom_js' => 'string'
+        'custom_js' => 'string',
+        'page_id' => 'string'
     ];
 
     /**
@@ -73,7 +74,8 @@ class ExperienceChangeDefaultCodeDataBaseAllOfData implements ModelInterface, Ar
     protected static $openAPIFormats = [
         'css' => null,
         'js' => null,
-        'custom_js' => null
+        'custom_js' => null,
+        'page_id' => null
     ];
 
     /**
@@ -84,7 +86,8 @@ class ExperienceChangeDefaultCodeDataBaseAllOfData implements ModelInterface, Ar
     protected static array $openAPINullables = [
         'css' => true,
         'js' => true,
-        'custom_js' => true
+        'custom_js' => true,
+        'page_id' => false
     ];
 
     /**
@@ -175,7 +178,8 @@ class ExperienceChangeDefaultCodeDataBaseAllOfData implements ModelInterface, Ar
     protected static $attributeMap = [
         'css' => 'css',
         'js' => 'js',
-        'custom_js' => 'custom_js'
+        'custom_js' => 'custom_js',
+        'page_id' => 'page_id'
     ];
 
     /**
@@ -186,7 +190,8 @@ class ExperienceChangeDefaultCodeDataBaseAllOfData implements ModelInterface, Ar
     protected static $setters = [
         'css' => 'setCss',
         'js' => 'setJs',
-        'custom_js' => 'setCustomJs'
+        'custom_js' => 'setCustomJs',
+        'page_id' => 'setPageId'
     ];
 
     /**
@@ -197,7 +202,8 @@ class ExperienceChangeDefaultCodeDataBaseAllOfData implements ModelInterface, Ar
     protected static $getters = [
         'css' => 'getCss',
         'js' => 'getJs',
-        'custom_js' => 'getCustomJs'
+        'custom_js' => 'getCustomJs',
+        'page_id' => 'getPageId'
     ];
 
     /**
@@ -260,6 +266,7 @@ class ExperienceChangeDefaultCodeDataBaseAllOfData implements ModelInterface, Ar
         $this->setIfExists('css', $data ?? [], null);
         $this->setIfExists('js', $data ?? [], null);
         $this->setIfExists('custom_js', $data ?? [], null);
+        $this->setIfExists('page_id', $data ?? [], null);
     }
 
     /**
@@ -402,6 +409,33 @@ class ExperienceChangeDefaultCodeDataBaseAllOfData implements ModelInterface, Ar
             }
         }
         $this->container['custom_js'] = $custom_js;
+
+        return $this;
+    }
+
+    /**
+     * Gets page_id
+     *
+     * @return string|null
+     */
+    public function getPageId()
+    {
+        return $this->container['page_id'];
+    }
+
+    /**
+     * Sets page_id
+     *
+     * @param string|null $page_id The **id** of the page connected to this change, in case the experience was converted from a **multi-page** variation
+     *
+     * @return self
+     */
+    public function setPageId($page_id)
+    {
+        if (is_null($page_id)) {
+            throw new \InvalidArgumentException('non-nullable page_id cannot be null');
+        }
+        $this->container['page_id'] = $page_id;
 
         return $this;
     }
